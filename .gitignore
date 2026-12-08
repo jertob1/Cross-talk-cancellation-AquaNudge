@@ -1,0 +1,16 @@
+# SADIE II dataset and any large audio: never commit (see README)
+data/
+*.wav
+*.flac
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+#CLAUDE file
+CLAUDE.md

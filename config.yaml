@@ -1,0 +1,31 @@
+# Shared settings for every script. Per-machine values live under `machines`
+# and are selected with the env var CTC_MACHINE (mac | pi), default mac.
+
+fs: 48000
+
+geometry:
+  speaker_azimuth_deg: 15      # speakers at +/- this angle (positive = LEFT, SADIE convention)
+  speaker_distance_m: 0.5      # real distance; SADIE HRIRs were measured at 1.2 m
+  elevation_deg: 0
+
+hrir:
+  design_head: D2              # KEMAR
+  eval_head: H4                # human subject
+  # {head} is replaced by the subject id
+  sofa_path: data/{head}/{head}_HRIR_SOFA/{head}_48K_24bit_256tap_FIR_SOFA.sofa
+  max_direction_error_deg: 2.0 # warn if nearest grid point is farther than this
+
+design:
+  method2:
+    n_fft: 8192
+    band_lo_hz: 200            # inversion guard band (driver range)
+    band_hi_hz: 16000
+    floor_db: -60              # tiny floor on |H| to avoid divide-by-~0
+
+machines:
+  mac:
+    output_device: null        # null = system default (headphones)
+    block_size: 256
+  pi:
+    output_device: sndrpihifiberry
+    block_size: 512
