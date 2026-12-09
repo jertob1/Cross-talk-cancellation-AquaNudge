@@ -9,18 +9,51 @@ geometry:
   elevation_deg: 0
 
 hrir:
-  design_head: D2              # KEMAR
+  design_head: D1              # Neumann KU100 (D2 = KEMAR, used until Dec 9)
   eval_head: H4                # human subject
   # {head} is replaced by the subject id
   sofa_path: data/{head}/{head}_HRIR_SOFA/{head}_48K_24bit_256tap_FIR_SOFA.sofa
   max_direction_error_deg: 2.0 # warn if nearest grid point is farther than this
 
 design:
+  analysis_n_fft: 16384        # FFT size for response / gain analysis
+  method1:
+    band_lo_hz: 200            # band used to estimate tau (xcorr) and g (level ratio)
+    band_hi_hz: 1500
+    fir_taps: 4096             # truncated-IR (FIR) version of the recursive filters
   method2:
-    n_fft: 8192
-    band_lo_hz: 200            # inversion guard band (driver range)
-    band_hi_hz: 16000
-    floor_db: -60              # tiny floor on |H| to avoid divide-by-~0
+    n_fft: 8192                # filter length; modelling delay = n_fft/2
+    band_lo_hz: 200            # inversion guard band (driver range): exact inverse inside
+    band_hi_hz: 15000          # 16000 inverts a deep D2 notch at ~16.6 kHz: +28 dB vs +15 dB headroom
+    rolloff_lo_hz: 100         # smooth raised-cosine rolloff to 0 between these and the band edges
+    rolloff_hi_hz: 16500
+    floor_db: -60              # tiny floor on |H| (re. its max) to avoid divide-by-~0
+    tukey_alpha: 0.2           # time window applied after the circular shift
+
+demo:                          # 20 s water scene, rendered for CTC off / Method 1 / Method 2
+  head: D1                     # HRIRs that place the sources AND simulate the ears (headphone version)
+  duration_s: 20
+  fade_in_s: 1.5
+  fade_out_s: 2.0
+  highpass_hz: 200             # every source: DMA45 range + keeps the CTC low-frequency boost in check
+  seed: 7                      # same seed = same scene every time
+  # Sources. az: positive = LEFT (SADIE convention). level_db: relative mix level
+  # (RMS for textures, peak for single drops). Times in seconds.
+  bed:      {az_deg: [60, -60], level_db: -20}                 # low rain bed, two independent sources
+  trickle:  {az_deg: 70, level_db: -15, start_s: 0, end_s: 20}
+  fountain: {az_deg: -45, level_db: -18, start_s: 5, end_s: 20}
+  drops:    {count: 10, az_range_deg: [-80, 80], level_db: -5, start_s: 2, end_s: 18, min_gap_s: 0.8}
+  moving:   {az_path_deg: [80, 0, -80], start_s: 11, dur_s: 4.5, level_db: -6}
+  drop_model:                  # resonating bubble (van den Doel 2005): damped sine, rising pitch
+    damping_scale: 0.3         # x the physical damping, so single drops ring a little longer
+    pitch_rise: 0.1            # xi in f(t) = f0 (1 + xi d t)
+  clips_dir: data/stimuli      # optional mono 48 kHz clips that replace the synthesis:
+                               # rain.wav, trickle.wav, fountain.wav (CC0, document sources in README)
+  methods: ["off", "m1", "m2"] # play order; quoted (YAML reads bare off as False)
+  peak_dbfs: -1.0              # loudest sample of any method after level matching
+  channel_trim_db: [0.0, 0.0]  # per-speaker trim [L, R], e.g. if the patched cone is quieter
+  gap_s: 2.0                   # silence between methods in the sequence files
+  out_dir: results/demo        # .wav is gitignored
 
 machines:
   mac:

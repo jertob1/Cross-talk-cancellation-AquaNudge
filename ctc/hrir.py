@@ -22,10 +22,10 @@ log = logging.getLogger(__name__)
 @dataclass
 class HRIRSet:
     head: str
-    ir: np.ndarray          # (n_dirs, 2 ears, n_taps)
+    ir: np.ndarray  #(n_dirs, 2 ears, n_taps)
     fs: float
-    az_deg: np.ndarray      # (n_dirs,) in [0, 360)
-    el_deg: np.ndarray      # (n_dirs,)
+    az_deg: np.ndarray #(n_dirs,) in [0, 360)
+    el_deg: np.ndarray #(n_dirs,)
 
 
 @dataclass
@@ -35,7 +35,7 @@ class Plant:
     H: np.ndarray           # (2 ears, 2 speakers, n_taps), see module docstring
     fs: float
     requested: dict         # {'L': (az, el), 'R': (az, el)} asked for
-    used: dict = field(default_factory=dict)   # nearest grid directions actually used
+    used: dict = field(default_factory=dict) # nearest grid directions actually used
 
     @property
     def Hi(self):
@@ -105,7 +105,7 @@ def build_plant(cfg, head, az_left=None, az_right=None, el_deg=None, hset=None):
 
     hl, used_l = get_hrir(hset, az_left, el_deg, max_err)    # left speaker -> [L ear, R ear]
     hr, used_r = get_hrir(hset, az_right, el_deg, max_err)   # right speaker -> [L ear, R ear]
-    H = np.stack([hl, hr], axis=1)                            # (ear, speaker, n)
+    H = np.stack([hl, hr], axis=1)                           # (ear, speaker, n)
     return Plant(head=head, H=H, fs=hset.fs,
                  requested={"L": (az_left, el_deg), "R": (az_right, el_deg)},
                  used={"L": used_l, "R": used_r})
