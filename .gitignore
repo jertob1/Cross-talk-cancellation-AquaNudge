@@ -14,3 +14,13 @@ __pycache__/
 
 #CLAUDE file
 CLAUDE.md
+
+# Recording session (Reaper project, backups, renders): kept locally only
+*.RPP
+*.rpp-bak
+Backups/
+Media/
+tests/
+
+Audio_Experiment copy.RPP
+Audio_Experiment.RPP
