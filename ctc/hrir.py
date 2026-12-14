@@ -22,10 +22,10 @@ log = logging.getLogger(__name__)
 @dataclass
 class HRIRSet:
     head: str
-    ir: np.ndarray  #(n_dirs, 2 ears, n_taps)
+    ir: np.ndarray       # (n_dirs, 2 ears, n_taps)
     fs: float
-    az_deg: np.ndarray #(n_dirs,) in [0, 360)
-    el_deg: np.ndarray #(n_dirs,)
+    az_deg: np.ndarray   # (n_dirs,), in [0, 360)
+    el_deg: np.ndarray   # (n_dirs,)
 
 
 @dataclass
@@ -35,7 +35,7 @@ class Plant:
     H: np.ndarray           # (2 ears, 2 speakers, n_taps), see module docstring
     fs: float
     requested: dict         # {'L': (az, el), 'R': (az, el)} asked for
-    used: dict = field(default_factory=dict) # nearest grid directions actually used
+    used: dict = field(default_factory=dict)  # nearest grid directions actually used
 
     @property
     def Hi(self):
@@ -120,9 +120,9 @@ def band_energy_db(h, fs, f_lo=200.0, f_hi=4000.0, n_fft=4096):
 
 
 def check_convention(plant):
-    """Ipsilateral must be louder than contralateral for both speakers.
+    """Check that each speaker is louder at the ear on its own side.
 
-    If this fails, the azimuth convention is swapped and so would be the channels.
+    If this fails, the azimuth convention is swapped, and the channels would be too.
     Returns (ipsi - contra) level differences in dB for the left and right speaker.
     """
     fs = plant.fs

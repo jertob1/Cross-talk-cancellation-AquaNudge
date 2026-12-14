@@ -1,4 +1,4 @@
-"""Render the 20 s water-scene demo for CTC off, Method 1 and Method 2.
+"""Render the 30 s water-scene demo for CTC off, Method 1 and Method 2.
 
   .venv/bin/python scripts/design_filters.py   # once, if filters/ is missing
   .venv/bin/python scripts/make_demo.py
@@ -8,10 +8,10 @@ Signal flow (all (2, n), order [L, R]):
   s = C d    speaker feeds (CTC off: C = I)                  -> results/demo/speakers/
   e = H s    simulated ears for headphones (backup)           -> results/demo/headphones/
 
-Levels: each method is scaled so the simulated EAR signals have equal RMS (equal loudness
-at the listener, so the comparison is about space, not volume). Then one common factor
-puts the loudest sample of all methods at demo.peak_dbfs. That common factor is the offline
-version of the "input attenuation" headroom: it is set from the real filtered peaks.
+Levels: each method is scaled so the simulated ear signals have equal RMS. The listener
+then hears the same loudness, and the comparison is about space, not volume. One common
+factor then puts the loudest sample of all methods at demo.peak_dbfs. This plays the role of
+the input attenuation, set from the actual filtered peaks instead of the worst case.
 """
 import json
 import logging
@@ -38,15 +38,15 @@ def apply_matrix(M, x):
     return np.stack([sum(signal.oaconvolve(M[o, i], x[i]) for i in range(2)) for o in range(2)])
 
 
-def load_filters():
+def load_filters(head):
     fdir = REPO_ROOT / "filters"
-    if not (fdir / "design.json").exists():
-        raise SystemExit("filters/ missing: run scripts/design_filters.py first")
-    with open(fdir / "design.json") as f:
+    if not (fdir / f"design_{head}.json").exists():
+        raise SystemExit(f"filters for {head} missing: run scripts/design_filters.py first")
+    with open(fdir / f"design_{head}.json") as f:
         design = json.load(f)
     eye = np.zeros((2, 2, 1))
     eye[0, 0, 0] = eye[1, 1, 0] = 1.0
-    m1, m2 = np.load(fdir / "method1_fir.npy"), np.load(fdir / "method2.npy")
+    m1, m2 = np.load(fdir / f"method1_fir_{head}.npy"), np.load(fdir / f"method2_{head}.npy")
     return design, {
         "off": (eye, 0),
         "m1": (ms_to_matrix(m1[0], m1[1]), design["method1"]["modelling_delay_samples"]),
@@ -70,7 +70,7 @@ def main():
     bad = [m for m in methods if m not in METHODS]
     if bad:
         raise SystemExit(f"Unknown demo method(s) {bad}; valid {list(METHODS)} (quote 'off' in YAML)")
-    design, filters = load_filters()
+    design, filters = load_filters(cfg["hrir"]["design_head"])
     hset = load_hrirs(cfg, c["head"])
     plant = build_plant(cfg, c["head"], hset=hset)
 
@@ -82,7 +82,7 @@ def main():
     spk, ears = {}, {}
     for m in methods:
         C, delay = filters[m]
-        s = apply_matrix(C, d)[:, delay:delay + n]          # drop the modelling delay
+        s = apply_matrix(C, d)[:, delay:delay + n]          # remove the modelling delay
         spk[m] = s
         ears[m] = apply_matrix(plant.H, s)[:, :n]
 
@@ -92,7 +92,7 @@ def main():
     trim = 10 ** (np.array(c["channel_trim_db"]) / 20)[:, None]
     for m in methods:
         g = 10 ** (match[m] / 20)
-        spk[m] = spk[m] * g * trim                           # trim compensates the real speakers only
+        spk[m] = spk[m] * g * trim                           # the trim is for the real speakers only
         ears[m] = ears[m] * g
     k_spk = c["peak_dbfs"] - max(peak_db(spk[m]) for m in methods)
     k_hp = c["peak_dbfs"] - max(peak_db(ears[m]) for m in methods)

@@ -1,19 +1,19 @@
 """Simulated results for the report: separation, ear-response coloration, filter effort.
 
-Simulation only (no recording): the filters designed on KEMAR (D2, filters/*_D2.npy, the set
-played in class) are combined with SADIE II HRIRs at +/-15 deg:
+Simulation only, no recording. The filters designed on KEMAR (D2, filters/*_D2.npy, the
+set played in class) are combined with SADIE II HRIRs at +/-15 deg:
     E = H_eval x C      (2 ears x 2 binaural inputs, per frequency)
 for three evaluation heads: D2 (the design head, best case), D1 (KU100, another dummy head)
 and H4 (a human subject).
 
 Figures (figures/sim_*.png) and numbers (results/simulated_results.json):
-  separation   crosstalk re. direct per ear, energy over a band (lower = better)
-  coloration   Choueiri's E_si (side image, ipsilateral ear) and E_ci (centre image), relative to
-               CTC off, level-aligned; summarized as rms deviation from flat (dB)
-  effort       Choueiri's S metrics of the filters (speaker level re. input) and the plant
-               condition number
+  separation   crosstalk relative to direct sound per ear, energy over a band (lower is better)
+  coloration   Choueiri's E_si (side image, ipsilateral ear) and E_ci (centre image), divided
+               by CTC off and level-aligned; summed up as the rms deviation from flat (dB)
+  effort       Choueiri's S metrics of the filters (speaker level relative to the input) and
+               the condition number of the plant
 
-Run from the repo root (after scripts/design_filters.py --head D2):
+Run from the repo root (after scripts/design_filters.py):
     .venv/bin/python scripts/simulated_results.py
 """
 import json
@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ctc.config import REPO_ROOT, load_config  # noqa: E402
 from ctc.design import ms_to_matrix  # noqa: E402
 from ctc.hrir import build_plant  # noqa: E402
-from ctc.measure import smooth_power  # noqa: E402
+from ctc.analysis import smooth_power  # noqa: E402
 
 DESIGN = "D2"
 HEADS = {"D2": "KEMAR (D2): design head", "D1": "KU100 (D1): another dummy head",
@@ -73,7 +73,7 @@ def band_sep(f, E, lo, hi):
 
 
 def sep_curve(f, E):
-    """Mean of both ears of the 1/6-octave crosstalk/direct ratio (dB)."""
+    """Crosstalk relative to direct sound (dB), 1/6-octave smoothed, mean of both ears."""
     return np.mean([10 * np.log10(smooth_power(f, np.abs(E[:, e, o]) ** 2) /
                                   smooth_power(f, np.abs(E[:, e, e]) ** 2))
                     for e, o in ((0, 1), (1, 0))], axis=0)
@@ -86,8 +86,10 @@ def image_power(E, image):
 
 
 def coloration(f, E, E_off, image):
-    """Smoothed |image(E)| / |image(E_off)| (dB), mean of both ears, level-aligned over
-    COLOR_BAND on a log grid. Returns (curve, rms, peak-to-peak)."""
+    """How much a method changes the image at the ears compared with CTC off (dB).
+
+    Smoothed |image(E)| / |image(E_off)|, mean of both ears, level-aligned over COLOR_BAND
+    on a log-frequency grid. Returns (curve, rms, peak-to-peak)."""
     P, R = image_power(E, image), image_power(E_off, image)
     c = np.mean([10 * np.log10(smooth_power(f, P[e]) / smooth_power(f, R[e])) for e in (0, 1)], axis=0)
     g = np.geomspace(*COLOR_BAND, int(np.log2(COLOR_BAND[1] / COLOR_BAND[0]) * 48) + 1)
@@ -107,10 +109,10 @@ def style_freq_axis(ax):
 # ---------------------------------------------------------------- main
 
 def main():
-    np.seterr(divide="ignore", invalid="ignore")   # log(0) where Method 2 fades out: plotted as gaps
+    np.seterr(divide="ignore", invalid="ignore")   # Method 2 is 0 above its band: log(0) shows as a gap
     cfg = load_config()
     fs = cfg["fs"]
-    top = cfg["design"]["method2"]["rolloff_hi_hz"]          # Method 2 output ~0 above this
+    top = cfg["design"]["method2"]["rolloff_hi_hz"]          # Method 2 outputs about nothing above this
     band2 = (cfg["design"]["method2"]["band_lo_hz"], cfg["design"]["method2"]["band_hi_hz"])
     design, C = load_filters()
     f = np.fft.rfftfreq(N_FFT, 1 / fs)
@@ -142,7 +144,7 @@ def main():
                 row[image] = {"rms_db": round(rms, 1), "peak_to_peak_db": round(pp, 1)}
             res["coloration_rms_db"][h][NAMES[m]] = row
 
-    # ---- filter effort (head-independent except for kappa)
+    # ---- filter effort (depends only on the filters, except the condition number)
     inb = (f >= band2[0]) & (f <= band2[1])
     S = {}
     for m in ("m1", "m2"):

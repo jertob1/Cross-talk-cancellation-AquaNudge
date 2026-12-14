@@ -194,7 +194,7 @@ def build_scene(cfg, hset, repo_root):
     # bed: two independent rain sources
     for i, az in enumerate(c["bed"]["az_deg"]):
         x, src = texture("rain", rain, n)
-        if src != "synthesized" and i == 1:          # decorrelate a single clip: shift by half
+        if src != "synthesized" and i == 1:          # same clip twice: shift it by half to decorrelate
             x = np.roll(x, n // 2)
         put(f"rain bed {i + 1}", x, az, 0.0, c["bed"]["level_db"], src)
 
@@ -205,7 +205,7 @@ def build_scene(cfg, hset, repo_root):
         x *= fade(length, fs, 0.8, 0.8)
         put(name, x, s["az_deg"], s["start_s"], s["level_db"], src)
 
-    # single drops: random times (min spacing) and azimuths, avoiding the moving splash
+    # single drops: random times with a minimum gap, kept clear of the moving splash
     d = c["drops"]
     mv = c["moving"]
     times = []
@@ -214,10 +214,10 @@ def build_scene(cfg, hset, repo_root):
         busy = mv["start_s"] - 0.3 < t < mv["start_s"] + mv["dur_s"] + 0.3
         if not busy and all(abs(t - u) >= d["min_gap_s"] for u in times):
             times.append(t)
-    # az_mode "spread" (default): azimuths evenly spread over the range (+/- small jitter), in
-    # random order, so both sides always get drops. "random": each drop draws its azimuth
-    # after its sound, exactly as the Dec 8 version did; kept so that the 30 s demo recorded
-    # on the KU100 on Dec 11 can be rebuilt sample-for-sample (same seed, same draw order).
+    # az_mode "spread" (default): azimuths evenly spread over the range with a little jitter,
+    # in random order, so both sides always get drops. "random": each drop draws its azimuth
+    # after its sound. The demo played in class uses "random", and keeping the same draw order
+    # with the same seed rebuilds it sample for sample.
     lo, hi = d["az_range_deg"]
     spread = d.get("az_mode", "spread") == "spread"
     if spread:

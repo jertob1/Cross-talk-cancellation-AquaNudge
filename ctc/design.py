@@ -5,10 +5,10 @@ Both methods use the mid/side (sum/difference) form:
     sM = cM * M, sS = cS * S          (one filter per channel)
     sL = (sM + sS) / 2,  sR = (sM - sS) / 2
 
-Why it works: the symmetric plant H = [[Hi, Hc], [Hc, Hi]] has eigenvectors [1, 1] and
-[1, -1], with eigen-filters (Hi + Hc) for mid and (Hi - Hc) for side. So the ears get
+This works because the plant H = [[Hi, Hc], [Hc, Hi]] is symmetric: the mid signal reaches
+the ears through (Hi + Hc) and the side signal through (Hi - Hc),
     e_M = (Hi + Hc) cM M,    e_S = (Hi - Hc) cS S,
-and the 2x2 matrix inversion becomes two scalar inversions:
+so inverting the 2x2 matrix comes down to inverting two single filters:
     perfect CTC: cM = 1 / (Hi + Hc),  cS = 1 / (Hi - Hc).
 
 Equivalent 2x2 filter matrix (C[speaker, input], order [L, R]):
@@ -63,10 +63,10 @@ def gain_report(cM, cS, fs, n_fft):
 def gain_report_matrix(C, fs, n_fft):
     """Peak gains of a 2x2 filter matrix C[speaker, input, n].
 
-    matrix_gain: max over f of the largest singular value of C(f), the largest gain for any
-        input of unit energy (for mid/side filters: max(|CM|, |CS|)).
-    speaker_gain: max over f and speakers of |C[s, L]| + |C[s, R]|, the exact worst case for
-        ONE speaker when both inputs are full-scale sines with the worst phase. Use it for headroom.
+    matrix_gain: the largest gain C gives to any input of unit energy, over all frequencies
+        (the largest singular value; for mid/side filters this is max(|CM|, |CS|)).
+    speaker_gain: the worst case for one speaker, |C[s, L]| + |C[s, R]|, reached when both
+        inputs are full-scale sines with the worst phase. This is the number to use for headroom.
     """
     f = np.fft.rfftfreq(n_fft, 1 / fs)
     Cf = np.fft.rfft(C, n_fft, axis=-1)                       # (2, 2, nf)
@@ -79,7 +79,7 @@ def gain_report_matrix(C, fs, n_fft):
         "matrix_gain_freq_hz": float(f[im]),
         "speaker_gain_db": float(spk_db),
         "speaker_gain_freq_hz": float(f[isp]),
-        # global input attenuation so a full-scale input cannot clip the amp
+        # input attenuation that keeps a full-scale input from clipping the amp
         "input_gain_db": float(-np.ceil(max(spk_db, 0.0))),
     }
 
@@ -94,7 +94,7 @@ class Method1:
     tau_xcorr: float    # fractional estimate (samples) from cross-correlation
     tau_broadband: int  # cross-check: full-band cross-correlation lag (samples)
     fs: float
-    tau_choice: dict = None   # {candidate tau: residual crosstalk dB} when chosen on the plant
+    tau_choice: dict = None   # {candidate tau: residual crosstalk in dB}, if tau was chosen on the plant
 
     def iir(self, channel):
         """(b, a) for scipy.signal.lfilter. channel: 'mid' or 'side'."""
@@ -110,13 +110,15 @@ class Method1:
         return tuple(signal.lfilter(*self.iir(ch), imp) for ch in ("mid", "side"))
 
     def truncation_error_db(self, n_taps):
-        """Energy of the IIR tail beyond n_taps, re. total (dB). Analytic: g^(2k) series."""
+        """Energy of the IIR tail cut off after n_taps, relative to the total (dB).
+
+        Computed exactly: each feedback tap scales the energy by g^2."""
         k = n_taps // self.tau        # number of feedback taps that fit
         return float(max(20 * (k + 1) * np.log10(self.g), -300.0))  # clip: float noise floor
 
 
 def method1_residual_db(H, tau, g, fs, band_lo, band_hi, n_fft=8192):
-    """Mean crosstalk re. direct (dB, both ears, energy over the band) of Method 1 on plant H."""
+    """Crosstalk relative to direct sound (dB) left by Method 1 on plant H, mean of both ears."""
     m = Method1(tau=tau, g=g, tau_xcorr=float(tau), tau_broadband=tau, fs=fs)
     C = ms_to_matrix(*m.fir(1024))
     E = np.einsum("esk,sik->eik", np.fft.rfft(H, n_fft), np.fft.rfft(C, n_fft))
@@ -129,19 +131,19 @@ def method1_residual_db(H, tau, g, fs, band_lo, band_hi, n_fft=8192):
 def design_method1(hi, hc, fs, band_lo, band_hi, H=None, choose_band=(200, 4000)):
     """Estimate tau (interaural delay) and g (crosstalk level) from Hi and Hc.
 
-    tau must be an integer (one feedback tap). If the design plant H (2, 2, n) is given, the
-    two integers around the fractional estimate are both tried and the one leaving less
-    crosstalk on H over choose_band is kept. Plain rounding can pick the wrong one: on D1 the
-    estimate is 7.58, rounding gives 8, but 7 cancels 2-4 dB better (left/right paths of the
-    real head differ by about 1 sample, so the half-sample rounding error adds up at one ear).
+    tau must be a whole number of samples (one feedback tap). If the design plant H (2, 2, n)
+    is given, both integers around the fractional estimate are tried, and the one that leaves
+    less crosstalk on H over choose_band is kept. Plain rounding can pick the wrong one: on D1
+    the estimate is 7.58, which rounds to 8, but 7 cancels 2-4 dB better. The left and right
+    paths of a real head differ by about one sample, so the rounding error adds up at one ear.
     """
     n = 4096                                     # pad so the band-pass has room to ring
     a = _bandpass(_pad(hi, n), fs, band_lo, band_hi)
     b = _bandpass(_pad(hc, n), fs, band_lo, band_hi)
     xc = signal.correlate(b, a, mode="full")
     lags = signal.correlation_lags(len(b), len(a), mode="full")
-    k = int(np.argmax(xc))                       # same polarity: positive peak
-    y0, y1, y2 = xc[k - 1], xc[k], xc[k + 1]     # parabolic interpolation -> sub-sample
+    k = int(np.argmax(xc))                       # Hi and Hc have the same polarity: take the positive peak
+    y0, y1, y2 = xc[k - 1], xc[k], xc[k + 1]     # parabolic fit around the peak gives a sub-sample delay
     tau_frac = lags[k] + 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2)
     if tau_frac < 1:
         raise ValueError(f"tau estimate {tau_frac:.2f} samples is not a positive delay")
@@ -165,7 +167,8 @@ def design_method1(hi, hc, fs, band_lo, band_hi, H=None, choose_band=(200, 4000)
 # ---------------------------------------------------------------- Method 2
 
 def band_window(f, lo_stop, lo_pass, hi_pass, hi_stop):
-    """1 in [lo_pass, hi_pass], raised-cosine (log-frequency) to 0 at lo_stop / hi_stop."""
+    """1 between lo_pass and hi_pass, with raised-cosine roll-offs (on a log-frequency axis)
+    down to 0 at lo_stop and hi_stop."""
     w = np.zeros_like(f)
     w[(f >= lo_pass) & (f <= hi_pass)] = 1.0
     lo = (f > lo_stop) & (f < lo_pass)
@@ -178,7 +181,7 @@ def band_window(f, lo_stop, lo_pass, hi_pass, hi_stop):
 
 
 def guarded_inverse(D, floor_db):
-    """1/D, with |D| clamped from below at floor_db re. max|D| (phase kept)."""
+    """1/D, with |D| kept at least floor_db below its maximum (the phase is unchanged)."""
     floor = 10 ** (floor_db / 20) * np.max(np.abs(D))
     mag = np.abs(D)
     clamped = mag < floor
@@ -192,7 +195,7 @@ class Method2:
     cM: np.ndarray
     cS: np.ndarray
     delay: int          # modelling delay (samples)
-    n_floor_bins: dict  # how many bins hit the floor, per channel (report: should be ~0)
+    n_floor_bins: dict  # bins that hit the floor, per channel (should be about 0)
     fs: float
 
 
@@ -200,7 +203,8 @@ def design_method2(hi, hc, fs, n_fft, band_lo, band_hi, rolloff_lo, rolloff_hi,
                    floor_db, tukey_alpha):
     """Exact per-frequency inverse of the symmetric plant, band-limited to the driver range.
 
-    FFT -> W/(Hi +/- Hc) -> IFFT -> circular shift by n_fft/2 (makes it causal) -> window.
+    Steps: FFT, W/(Hi +/- Hc), inverse FFT, circular shift by n_fft/2 (so the filter is
+    causal), then a Tukey window.
     """
     f = np.fft.rfftfreq(n_fft, 1 / fs)
     Hi = np.fft.rfft(hi, n_fft)

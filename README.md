@@ -1,43 +1,50 @@
 # CTC on Raspberry Pi 5 (AquaNudge prototype)
 
-Loudspeaker crosstalk cancellation (CTC) for two small speakers at ±15°, 0.5 m, driven by a
-Raspberry Pi 5. Two methods are compared:
+Crosstalk cancellation (CTC) for two small speakers at ±15° and 0.5 m, driven by a Raspberry
+Pi 5. It is a prototype for AquaNudge, a water-cooler attachment that plays water sounds while
+a bottle fills, and the final project for a 3D Audio course (NYU, Fall 2026). The report is in
+`report/report.tex`.
 
-- **Method 1**: recursive delay-and-subtract, `1/(1 ± g z^-τ)` on mid/side.
-- **Method 2**: Schroeder full inverse with 1/H equalization, `1/(Hi ± Hc)` as FIR filters.
+The repo compares two CTC methods, both designed from the KEMAR (D2) HRIRs of SADIE II:
 
-## Where to look
+- Method 1, recursive delay-and-subtract: the crosstalk is modelled as a delayed, quieter copy
+  of the direct sound, giving the filters `1/(1 ± g z^-τ)` on the mid and side channels.
+- Method 2, full inverse: `1/(Hi ± Hc)` computed from the measured HRTFs, limited to
+  200 Hz–15 kHz, and applied as FIR filters.
 
-| Path | What it is |
+## What is where
+
+| Path | Contents |
 |---|---|
-| `ctc/hrir.py` | Loads SADIE II HRIRs, builds the 2×2 speaker-to-ear plant, checks the azimuth convention |
-| `ctc/design.py` | Method 1 (τ, g) and Method 2 (FIR inverse) filter design |
-| `ctc/scene.py` | Synthesized water scene (rain, trickle, fountain, drops, moving splash) placed with HRIRs |
-| `scripts/design_filters.py` | Designs both filter sets → `filters/` (+ `design.json` with τ, g, gains, guard) |
-| `scripts/make_demo.py` | Renders the demo: CTC off → Method 1 → Method 2, speaker feeds and headphone version |
-| `ctc/measure.py` | Rebuilds the played signal, aligns the KU100 recording, estimates the 2×2 ear responses |
-| `scripts/measured_separation.py` | Measured channel separation from a recording on a real KU100 head |
-| `scripts/ear_response.py` | Ear-response coloration (Choueiri's E metrics), measured vs simulated |
-| `scripts/speaker_response.py` | Speaker responses of the filters (Choueiri's S metrics) and plant condition number |
-| `figures/` | Simulated separation (M1 vs M2) and measured vs simulated |
-| `results/` | JSON parameter logs for the demo and the measurement |
-| `config.yaml` | All parameters (geometry, heads, design band and guard, scene, measurement) |
+| `ctc/hrir.py` | Loads the SADIE II HRIRs, builds the 2×2 speaker-to-ear plant, checks the azimuth convention |
+| `ctc/design.py` | Filter design for Method 1 (τ, g) and Method 2 (FIR inverse) |
+| `ctc/scene.py` | The synthesized water scene (rain, trickle, fountain, drops, moving splash) placed with HRIRs |
+| `ctc/analysis.py` | Fractional-octave smoothing used by the result script |
+| `scripts/design_filters.py` | Designs both filters and writes `filters/*_<head>.npy` and `filters/design_<head>.json` |
+| `scripts/simulated_results.py` | Separation, coloration and filter effort on three heads; writes `figures/sim_*.png` and `results/simulated_results.json` |
+| `scripts/make_demo.py` | Renders the demo (CTC off, then Method 1, then Method 2) as speaker feeds and a headphone version |
+| `config.yaml` | Every parameter: geometry, heads, design band, scene, playback devices |
+| `tests/` | Azimuth convention, filter stability, H·C ≈ I for Method 2, and the scene placement |
 
-## Results
+## Results (simulated)
 
-Crosstalk relative to direct sound, averaged 500 Hz–4 kHz (lower is better):
+The filters are designed on KEMAR (D2) and tested on three heads: KEMAR itself, a KU100 (D1)
+and a human subject (H4). The numbers are the crosstalk relative to the direct sound,
+averaged over 200 Hz–4 kHz and both ears. Lower is better.
 
-| | Measured, real KU100 | Simulated KU100 | Simulated KEMAR |
+| | KEMAR (D2), design head | KU100 (D1) | Human (H4) |
 |---|---|---|---|
-| CTC off | −5.0 dB | −5.0 dB | −4.3 dB |
-| Method 1 | −4.9 dB | −9.6 dB | −11.3 dB |
-| Method 2 | −6.9 dB | −12.2 dB | −21.5 dB |
+| CTC off | −4.0 dB | −4.5 dB | −4.2 dB |
+| Method 1 | −11.4 dB | −9.6 dB | −9.9 dB |
+| Method 2 | −21.9 dB | −12.4 dB | −17.9 dB |
 
-The measurement played filters designed on KEMAR (D2). CTC off matches the simulation, which
-validates the measurement. In the real room Method 1 gives no gain and Method 2 gains about
-2–3.5 dB; the room, the 0.5 m vs 1.2 m HRIR distance, head placement and speaker distortion
-limit the result more than the head mismatch. Details: `results/measured_separation.json`,
-`figures/measured_vs_simulated.png`.
+Method 2 cancels much more on the design head but loses a lot of that on a different head.
+Method 1 gives a steady −10 dB or so on all of them, but above 4 kHz it cancels more than
+there is crosstalk to remove, and it colors sounds in the centre. Method 1 needs 12 dB of
+headroom and Method 2 needs 16 dB. The full numbers are in `results/simulated_results.json`.
+
+I also tried to measure the system on a real KU100 dummy head, but the results are not
+reported (the report explains why). That code is on the `ku100-measurement` branch.
 
 ## Setup
 
@@ -46,12 +53,13 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-On the Pi first: `sudo apt install -y libportaudio2 libsndfile1`, and run with `CTC_MACHINE=pi`.
+On the Pi, first run `sudo apt install -y libportaudio2 libsndfile1`, then run the scripts
+with `CTC_MACHINE=pi`.
 
 ## Data (not in git)
 
-Download SADIE II (University of York) subjects **D1** (KU100), **D2** (KEMAR) and **H4**
-(human), and unzip them so that:
+Download the SADIE II (University of York) subjects D1 (KU100), D2 (KEMAR) and H4 (human),
+and unzip them so that these files exist:
 
 ```
 data/D1/D1_HRIR_SOFA/D1_48K_24bit_256tap_FIR_SOFA.sofa
@@ -61,19 +69,19 @@ data/H4/H4_HRIR_SOFA/H4_48K_24bit_256tap_FIR_SOFA.sofa
 
 ## Run
 
+From the repo root:
+
 ```bash
-.venv/bin/python scripts/design_filters.py       # filters/
-.venv/bin/python scripts/make_demo.py            # results/demo/ (wav files are gitignored)
-.venv/bin/python scripts/measured_separation.py  # needs the recording path in config.yaml
-.venv/bin/python scripts/ear_response.py         # same recording
-.venv/bin/python scripts/speaker_response.py     # filters only
-.venv/bin/python -m pytest -q                    # tests
+.venv/bin/python scripts/design_filters.py      # filters/*_D2.*
+.venv/bin/python scripts/simulated_results.py   # figures/sim_*.png, results/simulated_results.json
+.venv/bin/python scripts/make_demo.py           # results/demo/ (the wav files are gitignored)
+.venv/bin/python -m pytest -q                   # tests
 ```
 
-Demo playback on the Pi:
-`scp -r results/demo/speakers jertob1@aquanudge.local:~/ctc-demo`, then
-`aplay -D plughw:CARD=sndrpihifiberry ~/ctc-demo/sequence.wav`.
-`results/demo/headphones/` holds the simulated ear signals as a headphone backup.
+To play the demo on the Pi, copy it over with
+`scp -r results/demo/speakers jertob1@aquanudge.local:~/ctc-demo` and play it with
+`aplay -D plughw:CARD=sndrpihifiberry ~/ctc-demo/sequence.wav`. The folder
+`results/demo/headphones/` has the simulated ear signals, for listening on headphones.
 
-All sounds are synthesized (drops: resonating-bubble model, van den Doel 2005), so the demo
-needs no external audio.
+All sounds are synthesized (the drops use van den Doel's 2005 resonating-bubble model), so the
+demo needs no audio files.

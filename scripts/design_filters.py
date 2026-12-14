@@ -1,14 +1,13 @@
 """Design the two CTC filter sets from the design head and write them to filters/.
 
-Outputs
-  filters/method1_fir.npy   (2, n) rows [mid, side]: truncated IR of the recursive filters
-  filters/method2.npy       (2, n) rows [mid, side]: Schroeder inverse FIR
-  filters/design.json       every parameter and derived number used in the report
+Outputs (named after the design head, e.g. D2 = KEMAR, the set used in the report)
+  filters/method1_fir_<head>.npy   (2, n) rows [mid, side]: truncated IR of the recursive filters
+  filters/method2_<head>.npy       (2, n) rows [mid, side]: Schroeder inverse FIR
+  filters/design_<head>.json       every parameter and derived number used in the report
 
 Run from the repo root:  .venv/bin/python scripts/design_filters.py
-Another head without touching the default set (e.g. the D2 filters played on Dec 11):
-    .venv/bin/python scripts/design_filters.py --head D2
-  -> filters/method1_fir_D2.npy, filters/method2_D2.npy, filters/design_D2.json
+Another head (default: hrir.design_head in config.yaml):
+    .venv/bin/python scripts/design_filters.py --head D1
 """
 import argparse
 import json
@@ -34,8 +33,7 @@ def latency_ms(delay_samples, fs, machines):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--head", help="design head (default: hrir.design_head in config.yaml); "
-                                   "a non-default head writes files with a _<head> suffix")
+    ap.add_argument("--head", help="design head (default: hrir.design_head in config.yaml)")
     args = ap.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -43,7 +41,7 @@ def main():
     fs = cfg["fs"]
     d = cfg["design"]
     head = args.head or cfg["hrir"]["design_head"]
-    sfx = "" if head == cfg["hrir"]["design_head"] else f"_{head}"
+    sfx = f"_{head}"
     out_dir = REPO_ROOT / "filters"
     out_dir.mkdir(exist_ok=True)
 

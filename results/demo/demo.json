@@ -1,11 +1,11 @@
 {
-  "created": "2026-12-09T00:15:40",
+  "created": "2026-12-14T16:54:30",
   "fs": 48000,
-  "head": "D1",
+  "head": "D2",
   "method_params": {
     "Method 1": {
       "tau_samples": 7,
-      "g": 0.7345
+      "g": 0.7423
     },
     "Method 2": {
       "n_fft": 8192,
@@ -20,7 +20,7 @@
       "az_deg": 60,
       "grid_az_used": 60.0,
       "start_s": 0.0,
-      "dur_s": 20.0,
+      "dur_s": 30.0,
       "level_db": -20,
       "from": "synthesized"
     },
@@ -29,7 +29,7 @@
       "az_deg": -60,
       "grid_az_used": 300.0,
       "start_s": 0.0,
-      "dur_s": 20.0,
+      "dur_s": 30.0,
       "level_db": -20,
       "from": "synthesized"
     },
@@ -38,7 +38,7 @@
       "az_deg": 70,
       "grid_az_used": 70.0,
       "start_s": 0,
-      "dur_s": 20.0,
+      "dur_s": 30.0,
       "level_db": -15,
       "from": "synthesized"
     },
@@ -46,98 +46,152 @@
       "source": "fountain",
       "az_deg": -45,
       "grid_az_used": 315.0,
-      "start_s": 5,
-      "dur_s": 15.0,
+      "start_s": 8,
+      "dur_s": 22.0,
       "level_db": -18,
       "from": "synthesized"
     },
     {
-      "source": "drop 602 Hz",
-      "az_deg": 80.0,
-      "grid_az_used": 80.0,
-      "start_s": 2.26,
-      "dur_s": 0.108,
+      "source": "drop 644 Hz",
+      "az_deg": -47.0,
+      "grid_az_used": 313.0,
+      "start_s": 3.643,
+      "dur_s": 0.099,
       "level_db": -5,
       "from": "synthesized"
     },
     {
-      "source": "drop 727 Hz",
-      "az_deg": 13.0,
-      "grid_az_used": 13.0,
-      "start_s": 3.455,
-      "dur_s": 0.085,
+      "source": "drop 665 Hz",
+      "az_deg": 74.0,
+      "grid_az_used": 74.0,
+      "start_s": 4.859,
+      "dur_s": 0.095,
       "level_db": -5,
       "from": "synthesized"
     },
     {
-      "source": "drop 634 Hz",
-      "az_deg": -50.0,
-      "grid_az_used": 310.0,
-      "start_s": 4.264,
-      "dur_s": 0.101,
-      "level_db": -5,
-      "from": "synthesized"
-    },
-    {
-      "source": "drop 1240 Hz",
-      "az_deg": 67.0,
-      "grid_az_used": 67.0,
-      "start_s": 5.86,
-      "dur_s": 0.042,
-      "level_db": -5,
-      "from": "synthesized"
-    },
-    {
-      "source": "drop 909 Hz",
-      "az_deg": 39.0,
-      "grid_az_used": 39.0,
-      "start_s": 6.813,
-      "dur_s": 0.063,
-      "level_db": -5,
-      "from": "synthesized"
-    },
-    {
-      "source": "drop 530 Hz",
-      "az_deg": -28.0,
-      "grid_az_used": 332.0,
-      "start_s": 8.45,
-      "dur_s": 0.128,
-      "level_db": -5,
-      "from": "synthesized"
-    },
-    {
-      "source": "drop 1244 Hz",
-      "az_deg": -78.0,
-      "grid_az_used": 282.0,
-      "start_s": 9.468,
-      "dur_s": 0.042,
-      "level_db": -5,
-      "from": "synthesized"
-    },
-    {
-      "source": "drop 1452 Hz",
-      "az_deg": -65.0,
-      "grid_az_used": 295.0,
-      "start_s": 10.371,
-      "dur_s": 0.034,
-      "level_db": -5,
-      "from": "synthesized"
-    },
-    {
-      "source": "drop 1384 Hz",
-      "az_deg": 29.0,
-      "grid_az_used": 29.0,
-      "start_s": 16.526,
+      "source": "drop 1407 Hz",
+      "az_deg": -21.0,
+      "grid_az_used": 339.0,
+      "start_s": 6.556,
       "dur_s": 0.036,
       "level_db": -5,
       "from": "synthesized"
     },
     {
-      "source": "drop 708 Hz",
-      "az_deg": -7.0,
-      "grid_az_used": 353.0,
-      "start_s": 17.772,
-      "dur_s": 0.088,
+      "source": "drop 1296 Hz",
+      "az_deg": 49.0,
+      "grid_az_used": 49.0,
+      "start_s": 7.848,
+      "dur_s": 0.04,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 807 Hz",
+      "az_deg": -58.0,
+      "grid_az_used": 302.0,
+      "start_s": 8.709,
+      "dur_s": 0.074,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 578 Hz",
+      "az_deg": 9.0,
+      "grid_az_used": 9.0,
+      "start_s": 9.592,
+      "dur_s": 0.114,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 1539 Hz",
+      "az_deg": 80.0,
+      "grid_az_used": 80.0,
+      "start_s": 10.802,
+      "dur_s": 0.032,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 1544 Hz",
+      "az_deg": 36.0,
+      "grid_az_used": 36.0,
+      "start_s": 12.12,
+      "dur_s": 0.031,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 725 Hz",
+      "az_deg": -26.0,
+      "grid_az_used": 334.0,
+      "start_s": 13.008,
+      "dur_s": 0.085,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 1022 Hz",
+      "az_deg": 0.0,
+      "grid_az_used": 0.0,
+      "start_s": 14.215,
+      "dur_s": 0.054,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 1232 Hz",
+      "az_deg": 41.0,
+      "grid_az_used": 41.0,
+      "start_s": 15.209,
+      "dur_s": 0.042,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 672 Hz",
+      "az_deg": -58.0,
+      "grid_az_used": 302.0,
+      "start_s": 16.741,
+      "dur_s": 0.094,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 1567 Hz",
+      "az_deg": 19.0,
+      "grid_az_used": 19.0,
+      "start_s": 17.591,
+      "dur_s": 0.031,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 613 Hz",
+      "az_deg": -27.0,
+      "grid_az_used": 333.0,
+      "start_s": 23.91,
+      "dur_s": 0.106,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 528 Hz",
+      "az_deg": -79.0,
+      "grid_az_used": 281.0,
+      "start_s": 25.04,
+      "dur_s": 0.128,
+      "level_db": -5,
+      "from": "synthesized"
+    },
+    {
+      "source": "drop 1102 Hz",
+      "az_deg": 45.0,
+      "grid_az_used": 45.0,
+      "start_s": 26.35,
+      "dur_s": 0.049,
       "level_db": -5,
       "from": "synthesized"
     },
@@ -149,7 +203,7 @@
         -80.0
       ],
       "grid_az_used": null,
-      "start_s": 11,
+      "start_s": 18.5,
       "dur_s": 4.5,
       "level_db": -6,
       "from": "synthesized"
@@ -157,12 +211,12 @@
   ],
   "loudness_match_db": {
     "CTC off": 0.0,
-    "Method 1": 0.18,
-    "Method 2": 0.48
+    "Method 1": 0.26,
+    "Method 2": -0.67
   },
   "common_gain_db": {
-    "speakers": -14.57,
-    "headphones": -13.17
+    "speakers": -13.84,
+    "headphones": -11.42
   },
   "channel_trim_db": [
     0.0,
@@ -170,28 +224,28 @@
   ],
   "files": {
     "speakers/1_ctc_off.wav": {
-      "peak_dbfs": -3.13,
-      "rms_dbfs": -26.09
+      "peak_dbfs": -3.95,
+      "rms_dbfs": -26.69
     },
     "speakers/2_method_1.wav": {
-      "peak_dbfs": -1.74,
-      "rms_dbfs": -23.15
+      "peak_dbfs": -2.82,
+      "rms_dbfs": -23.54
     },
     "speakers/3_method_2.wav": {
       "peak_dbfs": -1.0,
-      "rms_dbfs": -23.01
+      "rms_dbfs": -23.37
     },
     "headphones/1_ctc_off.wav": {
-      "peak_dbfs": -3.07,
-      "rms_dbfs": -24.03
+      "peak_dbfs": -1.62,
+      "rms_dbfs": -24.6
     },
     "headphones/2_method_1.wav": {
-      "peak_dbfs": -1.96,
-      "rms_dbfs": -24.03
+      "peak_dbfs": -1.0,
+      "rms_dbfs": -24.6
     },
     "headphones/3_method_2.wav": {
-      "peak_dbfs": -1.0,
-      "rms_dbfs": -24.03
+      "peak_dbfs": -1.6,
+      "rms_dbfs": -24.6
     }
   },
   "sequence": [
@@ -201,11 +255,11 @@
     },
     {
       "method": "Method 1",
-      "start_s": 22.0
+      "start_s": 32.0
     },
     {
       "method": "Method 2",
-      "start_s": 44.0
+      "start_s": 64.0
     }
   ]
 }
