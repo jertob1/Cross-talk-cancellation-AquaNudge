@@ -6,7 +6,11 @@ Outputs
   filters/design.json       every parameter and derived number used in the report
 
 Run from the repo root:  .venv/bin/python scripts/design_filters.py
+Another head without touching the default set (e.g. the D2 filters played on Dec 11):
+    .venv/bin/python scripts/design_filters.py --head D2
+  -> filters/method1_fir_D2.npy, filters/method2_D2.npy, filters/design_D2.json
 """
+import argparse
 import json
 import logging
 import sys
@@ -29,11 +33,17 @@ def latency_ms(delay_samples, fs, machines):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--head", help="design head (default: hrir.design_head in config.yaml); "
+                                   "a non-default head writes files with a _<head> suffix")
+    args = ap.parse_args()
+
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     cfg = load_config()
     fs = cfg["fs"]
     d = cfg["design"]
-    head = cfg["hrir"]["design_head"]
+    head = args.head or cfg["hrir"]["design_head"]
+    sfx = "" if head == cfg["hrir"]["design_head"] else f"_{head}"
     out_dir = REPO_ROOT / "filters"
     out_dir.mkdir(exist_ok=True)
 
@@ -45,7 +55,7 @@ def main():
     p1 = d["method1"]
     m1 = design_method1(hi, hc, fs, p1["band_lo_hz"], p1["band_hi_hz"], H=plant.H)
     cM1, cS1 = m1.fir(p1["fir_taps"])
-    np.save(out_dir / "method1_fir.npy", np.stack([cM1, cS1]))
+    np.save(out_dir / f"method1_fir{sfx}.npy", np.stack([cM1, cS1]))
     g1 = gain_report(cM1, cS1, fs, d["analysis_n_fft"])
 
     # ---- Method 2: Schroeder inverse with 1/H equalization
@@ -53,7 +63,7 @@ def main():
     m2 = design_method2(hi, hc, fs, p2["n_fft"], p2["band_lo_hz"], p2["band_hi_hz"],
                         p2["rolloff_lo_hz"], p2["rolloff_hi_hz"], p2["floor_db"],
                         p2["tukey_alpha"])
-    np.save(out_dir / "method2.npy", np.stack([m2.cM, m2.cS]))
+    np.save(out_dir / f"method2{sfx}.npy", np.stack([m2.cM, m2.cS]))
     g2 = gain_report(m2.cM, m2.cS, fs, d["analysis_n_fft"])
 
     report = {
@@ -90,7 +100,7 @@ def main():
             **{k: round(v, 2) for k, v in g2.items()},
         },
     }
-    with open(out_dir / "design.json", "w") as f:
+    with open(out_dir / f"design{sfx}.json", "w") as f:
         json.dump(report, f, indent=2)
 
     r1, r2 = report["method1"], report["method2"]
@@ -104,7 +114,7 @@ def main():
           f"floor hits {r2['floor_clamped_bins']}")
     print(f"          max speaker gain {r2['speaker_gain_db']} dB @ {r2['speaker_gain_freq_hz']:.0f} Hz "
           f"-> input gain {r2['input_gain_db']} dB; latency {r2['latency_ms']} ms")
-    print(f"Wrote {out_dir.relative_to(REPO_ROOT)}/method1_fir.npy, method2.npy, design.json")
+    print(f"Wrote {out_dir.relative_to(REPO_ROOT)}/method1_fir{sfx}.npy, method2{sfx}.npy, design{sfx}.json")
 
 
 if __name__ == "__main__":

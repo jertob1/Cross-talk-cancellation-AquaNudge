@@ -1,0 +1,191 @@
+{
+  "created": "2026-12-14T15:43:06",
+  "filters": "designed on D2 (filters/design_D2.json)",
+  "speakers_deg": 15,
+  "separation_db_per_ear": {
+    "D2": {
+      "CTC off": {
+        "200-4000": [
+          -4.2,
+          -3.7
+        ],
+        "4000-12000": [
+          -7.1,
+          -6.7
+        ]
+      },
+      "Method 1": {
+        "200-4000": [
+          -8.9,
+          -13.9
+        ],
+        "4000-12000": [
+          -1.8,
+          -5.8
+        ]
+      },
+      "Method 2": {
+        "200-4000": [
+          -21.7,
+          -22.0
+        ],
+        "4000-12000": [
+          -13.5,
+          -13.0
+        ]
+      }
+    },
+    "D1": {
+      "CTC off": {
+        "200-4000": [
+          -4.8,
+          -4.2
+        ],
+        "4000-12000": [
+          -7.2,
+          -7.3
+        ]
+      },
+      "Method 1": {
+        "200-4000": [
+          -8.3,
+          -10.9
+        ],
+        "4000-12000": [
+          -3.7,
+          -8.2
+        ]
+      },
+      "Method 2": {
+        "200-4000": [
+          -13.8,
+          -11.0
+        ],
+        "4000-12000": [
+          -14.9,
+          -3.5
+        ]
+      }
+    },
+    "H4": {
+      "CTC off": {
+        "200-4000": [
+          -4.5,
+          -4.0
+        ],
+        "4000-12000": [
+          -6.8,
+          -6.4
+        ]
+      },
+      "Method 1": {
+        "200-4000": [
+          -9.4,
+          -10.4
+        ],
+        "4000-12000": [
+          -6.3,
+          -4.2
+        ]
+      },
+      "Method 2": {
+        "200-4000": [
+          -16.3,
+          -19.5
+        ],
+        "4000-12000": [
+          -9.1,
+          -11.8
+        ]
+      }
+    }
+  },
+  "coloration_rms_db": {
+    "D2": {
+      "Method 1": {
+        "side": {
+          "rms_db": 0.8,
+          "peak_to_peak_db": 3.5
+        },
+        "centre": {
+          "rms_db": 4.5,
+          "peak_to_peak_db": 16.1
+        }
+      },
+      "Method 2": {
+        "side": {
+          "rms_db": 1.8,
+          "peak_to_peak_db": 8.2
+        },
+        "centre": {
+          "rms_db": 3.3,
+          "peak_to_peak_db": 14.0
+        }
+      }
+    },
+    "D1": {
+      "Method 1": {
+        "side": {
+          "rms_db": 1.0,
+          "peak_to_peak_db": 4.0
+        },
+        "centre": {
+          "rms_db": 4.5,
+          "peak_to_peak_db": 16.1
+        }
+      },
+      "Method 2": {
+        "side": {
+          "rms_db": 1.9,
+          "peak_to_peak_db": 8.4
+        },
+        "centre": {
+          "rms_db": 3.4,
+          "peak_to_peak_db": 14.1
+        }
+      }
+    },
+    "H4": {
+      "Method 1": {
+        "side": {
+          "rms_db": 0.9,
+          "peak_to_peak_db": 4.3
+        },
+        "centre": {
+          "rms_db": 4.5,
+          "peak_to_peak_db": 16.1
+        }
+      },
+      "Method 2": {
+        "side": {
+          "rms_db": 1.7,
+          "peak_to_peak_db": 7.5
+        },
+        "centre": {
+          "rms_db": 3.4,
+          "peak_to_peak_db": 14.0
+        }
+      }
+    }
+  },
+  "speaker_response": {
+    "Method 1": {
+      "S_hat_peak_db": 11.8,
+      "S_hat_peak_freq_hz": 0,
+      "dynamic_range_reduction_db": 13.7,
+      "S_ci_peak_db": 5.8,
+      "one_over_1_minus_g_db": 11.8
+    },
+    "Method 2": {
+      "S_hat_peak_db": 15.2,
+      "S_hat_peak_freq_hz": 185,
+      "dynamic_range_reduction_db": 15.5,
+      "S_ci_peak_db": 6.3
+    },
+    "plant_condition_number_D2": {
+      "max_db": 16.8,
+      "max_freq_hz": 202,
+      "median_db_in_band": 5.1
+    }
+  }
+}

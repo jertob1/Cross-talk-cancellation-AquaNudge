@@ -20,7 +20,9 @@ CLAUDE.md
 *.rpp-bak
 Backups/
 Media/
-tests/
 
 Audio_Experiment copy.RPP
 Audio_Experiment.RPP
+
+# Report (kept on Overleaf, not in the repo)
+report/

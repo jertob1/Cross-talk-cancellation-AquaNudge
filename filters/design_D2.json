@@ -1,0 +1,72 @@
+{
+  "created": "2026-12-14T15:03:24",
+  "fs": 48000,
+  "design_head": "D2",
+  "directions_used": {
+    "L": {
+      "az": 15.0,
+      "el": 0.0,
+      "err_deg": 0.0
+    },
+    "R": {
+      "az": 345.0,
+      "el": 0.0,
+      "err_deg": 0.0
+    }
+  },
+  "hrir_distance_note": "SADIE HRIRs measured at 1.2 m; real speakers at 0.5 m",
+  "method1": {
+    "tau_samples": 7,
+    "tau_us": 145.8,
+    "tau_xcorr_samples": 7.141,
+    "tau_rounding_error_us": -2.9,
+    "tau_broadband_samples": 6,
+    "tau_candidates_residual_db_200_4k": {
+      "7": -11.4,
+      "8": -5.53
+    },
+    "g": 0.7423,
+    "g_db": -2.59,
+    "side_dc_gain_1_over_1_minus_g": 3.88,
+    "estimation_band_hz": [
+      200,
+      1500
+    ],
+    "fir_taps": 4096,
+    "fir_truncation_error_db": -300.0,
+    "modelling_delay_samples": 0,
+    "latency_ms": {
+      "mac": 5.33,
+      "pi": 10.67
+    },
+    "matrix_gain_db": 11.78,
+    "matrix_gain_freq_hz": 0.0,
+    "speaker_gain_db": 11.78,
+    "speaker_gain_freq_hz": 0.0,
+    "input_gain_db": -12.0
+  },
+  "method2": {
+    "n_fft": 8192,
+    "band_lo_hz": 200,
+    "band_hi_hz": 15000,
+    "rolloff_lo_hz": 100,
+    "rolloff_hi_hz": 16500,
+    "floor_db": -60,
+    "tukey_alpha": 0.2,
+    "modelling_delay_samples": 4096,
+    "modelling_delay_ms": 85.33,
+    "floor_clamped_bins": {
+      "mid": 0,
+      "side": 0
+    },
+    "latency_ms": {
+      "mac": 90.67,
+      "pi": 96.0
+    },
+    "matrix_gain_db": 15.23,
+    "matrix_gain_freq_hz": 184.57,
+    "speaker_gain_db": 15.29,
+    "speaker_gain_freq_hz": 184.57,
+    "input_gain_db": -16.0
+  }
+}
