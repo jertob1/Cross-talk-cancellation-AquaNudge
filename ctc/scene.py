@@ -214,16 +214,24 @@ def build_scene(cfg, hset, repo_root):
         busy = mv["start_s"] - 0.3 < t < mv["start_s"] + mv["dur_s"] + 0.3
         if not busy and all(abs(t - u) >= d["min_gap_s"] for u in times):
             times.append(t)
-    # azimuths evenly spread over the range (+/- small jitter), in random order: both sides
-    # always get drops, which a purely random draw does not guarantee with few drops
+    # az_mode "spread" (default): azimuths evenly spread over the range (+/- small jitter), in
+    # random order, so both sides always get drops. "random": each drop draws its azimuth
+    # after its sound, exactly as the Dec 8 version did; kept so that the 30 s demo recorded
+    # on the KU100 on Dec 11 can be rebuilt sample-for-sample (same seed, same draw order).
     lo, hi = d["az_range_deg"]
-    step = (hi - lo) / max(d["count"] - 1, 1)
-    azs = np.clip(np.linspace(lo, hi, d["count"]) + rng.uniform(-step / 3, step / 3, d["count"]), lo, hi)
-    rng.shuffle(azs)
+    spread = d.get("az_mode", "spread") == "spread"
+    if spread:
+        step = (hi - lo) / max(d["count"] - 1, 1)
+        azs = np.clip(np.linspace(lo, hi, d["count"]) + rng.uniform(-step / 3, step / 3, d["count"]), lo, hi)
+        rng.shuffle(azs)
+    else:
+        azs = [None] * d["count"]
     for t, az in zip(sorted(times), azs):
         f0 = np.exp(rng.uniform(np.log(500), np.log(1600)))
         x = bubble(fs, f0, dm["damping_scale"], dm["pitch_rise"], click=0.5, rng=rng)
         x /= np.max(np.abs(x))
+        if az is None:
+            az = rng.uniform(lo, hi)
         az = float(np.round(az))
         put(f"drop {f0:.0f} Hz", x, az, t, d["level_db"], "synthesized")
 

@@ -55,6 +55,25 @@ demo:                          # 20 s water scene, rendered for CTC off / Method
   gap_s: 2.0                   # silence between methods in the sequence files
   out_dir: results/demo        # .wav is gitignored
 
+measurement:                   # Dec 11 recording: the 30 s D2 demo played on the Pi, KU100 ears
+  recording: "~/Documents/REAPER Media/02-261211_1047.wav"   # raw 48 kHz take (not the 44.1 kHz render)
+  head_measured: D1            # physical head used (Neumann KU100)
+  segments: [["off", 0], ["m1", 32], ["m2", 64]]   # method, start (s) in the played sequence
+  segment_s: 30
+  trim_s: 0.5                  # skip this much at each segment edge (fades, alignment margin)
+  nperseg: 8192                # Welch frame for the 2x2 estimate (170 ms at 48 kHz)
+  min_coherence: 0.7           # ~75 % of bins kept; 0.5-0.8 range reported; bins below this (either ear) are not plotted / averaged
+  reliable_band_hz: [500, 4000]    # SNR >= 19 dB here; below 500 Hz room noise dominates
+  # What was played: the Dec 8 30 s scene, filters designed on D2. These override demo:
+  played_design_head: D2
+  played_demo:
+    head: D2
+    duration_s: 30
+    trickle:  {az_deg: 70, level_db: -15, start_s: 0, end_s: 30}
+    fountain: {az_deg: -45, level_db: -18, start_s: 8, end_s: 30}
+    drops:    {count: 16, az_range_deg: [-80, 80], level_db: -5, start_s: 3, end_s: 27, min_gap_s: 0.8, az_mode: random}
+    moving:   {az_path_deg: [80, 0, -80], start_s: 18.5, dur_s: 4.5, level_db: -6}
+
 machines:
   mac:
     output_device: null        # null = system default (headphones)
