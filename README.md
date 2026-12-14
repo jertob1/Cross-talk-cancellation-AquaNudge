@@ -15,7 +15,10 @@ Raspberry Pi 5. Two methods are compared:
 | `ctc/scene.py` | Synthesized water scene (rain, trickle, fountain, drops, moving splash) placed with HRIRs |
 | `scripts/design_filters.py` | Designs both filter sets → `filters/` (+ `design.json` with τ, g, gains, guard) |
 | `scripts/make_demo.py` | Renders the demo: CTC off → Method 1 → Method 2, speaker feeds and headphone version |
+| `ctc/measure.py` | Rebuilds the played signal, aligns the KU100 recording, estimates the 2×2 ear responses |
 | `scripts/measured_separation.py` | Measured channel separation from a recording on a real KU100 head |
+| `scripts/ear_response.py` | Ear-response coloration (Choueiri's E metrics), measured vs simulated |
+| `scripts/speaker_response.py` | Speaker responses of the filters (Choueiri's S metrics) and plant condition number |
 | `figures/` | Simulated separation (M1 vs M2) and measured vs simulated |
 | `results/` | JSON parameter logs for the demo and the measurement |
 | `config.yaml` | All parameters (geometry, heads, design band and guard, scene, measurement) |
@@ -62,6 +65,8 @@ data/H4/H4_HRIR_SOFA/H4_48K_24bit_256tap_FIR_SOFA.sofa
 .venv/bin/python scripts/design_filters.py       # filters/
 .venv/bin/python scripts/make_demo.py            # results/demo/ (wav files are gitignored)
 .venv/bin/python scripts/measured_separation.py  # needs the recording path in config.yaml
+.venv/bin/python scripts/ear_response.py         # same recording
+.venv/bin/python scripts/speaker_response.py     # filters only
 .venv/bin/python -m pytest -q                    # tests
 ```
 

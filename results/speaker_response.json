@@ -1,0 +1,69 @@
+{
+  "created": "2026-12-14T09:54:43",
+  "n_fft": 16384,
+  "design_band_hz": [
+    200,
+    15000
+  ],
+  "note": "dB re. unprocessed input (CTC off: S_hat = 0 dB)",
+  "heads": {
+    "D1": {
+      "plant_condition_number": {
+        "max_db": 18.2,
+        "max_freq_hz": 7441,
+        "median_db_in_band": 5.3
+      },
+      "Method 1": {
+        "S_hat_peak_db": 11.5,
+        "S_hat_peak_freq_hz": 0,
+        "S_hat_min_db_in_band": -1.9,
+        "dynamic_range_reduction_db": 13.4,
+        "S_ci_peak_db": 5.5,
+        "S_ci_peak_freq_hz": 24000,
+        "S_si_peak_db": 6.7,
+        "S_siX_peak_db": 4.1,
+        "choueiri_1_over_1_minus_g_db": 11.5,
+        "g": 0.7345
+      },
+      "Method 2": {
+        "S_hat_peak_db": 27.6,
+        "S_hat_peak_freq_hz": 7526,
+        "S_hat_min_db_in_band": -4.8,
+        "dynamic_range_reduction_db": 32.5,
+        "S_ci_peak_db": 9.4,
+        "S_ci_peak_freq_hz": 7523,
+        "S_si_peak_db": 23.4,
+        "S_siX_peak_db": 19.3
+      }
+    },
+    "D2": {
+      "plant_condition_number": {
+        "max_db": 16.8,
+        "max_freq_hz": 202,
+        "median_db_in_band": 5.1
+      },
+      "Method 1": {
+        "S_hat_peak_db": 11.8,
+        "S_hat_peak_freq_hz": 0,
+        "S_hat_min_db_in_band": -1.9,
+        "dynamic_range_reduction_db": 13.7,
+        "S_ci_peak_db": 5.8,
+        "S_ci_peak_freq_hz": 24000,
+        "S_si_peak_db": 7.0,
+        "S_siX_peak_db": 4.4,
+        "choueiri_1_over_1_minus_g_db": 11.8,
+        "g": 0.7423
+      },
+      "Method 2": {
+        "S_hat_peak_db": 15.2,
+        "S_hat_peak_freq_hz": 185,
+        "S_hat_min_db_in_band": -0.8,
+        "dynamic_range_reduction_db": 15.5,
+        "S_ci_peak_db": 6.3,
+        "S_ci_peak_freq_hz": 3703,
+        "S_si_peak_db": 9.8,
+        "S_siX_peak_db": 8.7
+      }
+    }
+  }
+}
